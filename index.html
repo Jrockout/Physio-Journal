@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Body Notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+
+  /* ============================================================
+     EDIT YOUR ENTRIES HERE (also in the JS array below, "ENTRIES")
+     Each entry needs: part, title, image, tags[], body
+     ============================================================ */
+
+  :root{
+    --paper: #EDE7D9;
+    --paper-shadow: #DFD8C6;
+    --ink: #20303D;
+    --ink-soft: #4B5C66;
+    --sage: #5C7A6E;
+    --sage-dark: #3C5349;
+    --ochre: #B8863C;
+    --ochre-light: #E9D3AC;
+    --line: #C9C0AC;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html, body{
+    margin: 0;
+    padding: 0;
+    background: var(--paper-shadow);
+    font-family: 'Inter', sans-serif;
+    color: var(--ink);
+  }
+
+  .journal-wrap{
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 32px 16px;
+    min-height: 100vh;
+  }
+
+  .journal{
+    position: relative;
+    width: 100%;
+    max-width: 680px;
+    background: var(--paper);
+    border-radius: 4px;
+    box-shadow: 0 1px 0 rgba(32,48,61,0.05), 0 12px 28px rgba(32,48,61,0.18);
+    padding: 28px 84px 28px 28px;
+    min-height: 620px;
+  }
+
+  /* ---- dotted chart border ---- */
+  .journal::before{
+    content: "";
+    position: absolute;
+    inset: 10px 78px 10px 10px;
+    border: 1.5px dashed var(--line);
+    border-radius: 2px;
+    pointer-events: none;
+  }
+
+  /* ---- header ---- */
+  .j-header{
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 6px 10px 14px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 4px;
+  }
+  .j-header .label{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--sage-dark);
+  }
+  .j-header .count{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-soft);
+  }
+
+  /* ---- page content ---- */
+  .page{
+    padding: 18px 10px 10px;
+    opacity: 1;
+    transform: translateX(0);
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+  .page.leaving-next{ opacity: 0; transform: translateX(-14px); }
+  .page.leaving-prev{ opacity: 0; transform: translateX(14px); }
+
+  .frame{
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+  .frame img{
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .frame .pin{
+    position: absolute;
+    top: -8px;
+    left: 24px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--ochre);
+    box-shadow: 0 2px 3px rgba(32,48,61,0.35);
+  }
+  .frame .no-image{
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-soft);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    background: repeating-linear-gradient(135deg, #fff, #fff 8px, #F5F1E6 8px, #F5F1E6 16px);
+  }
+
+  .part-title{
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 28px;
+    margin: 0 0 4px;
+    color: var(--ink);
+  }
+  .part-tags{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  .tag{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--sage-dark);
+    background: var(--ochre-light);
+    padding: 3px 8px;
+    border-radius: 3px;
+  }
+  .part-body{
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--ink-soft);
+    white-space: pre-line;
+  }
+
+  /* ---- nav controls ---- */
+  .j-nav{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 10px 4px;
+    border-top: 1px solid var(--line);
+    margin-top: 18px;
+  }
+  .nav-btn{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    background: none;
+    border: 1px solid var(--ink);
+    color: var(--ink);
+    padding: 7px 14px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .nav-btn:hover:not(:disabled){ background: var(--ink); color: var(--paper); }
+  .nav-btn:disabled{ opacity: 0.3; cursor: default; }
+
+  .dots{
+    display: flex;
+    gap: 5px;
+  }
+  .dot{
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--line);
+  }
+  .dot.active{ background: var(--sage); }
+
+  /* ---- tab index, binder-style ---- */
+  .tabs{
+    position: absolute;
+    top: 24px;
+    right: -1px;
+    bottom: 24px;
+    width: 62px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow-y: auto;
+  }
+  .tab{
+    flex-shrink: 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    text-align: center;
+    background: var(--paper-shadow);
+    color: var(--ink-soft);
+    border: none;
+    border-radius: 2px 0 0 2px;
+    padding: 9px 4px;
+    cursor: pointer;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+  }
+  .tab:hover{ background: var(--ochre-light); }
+  .tab.active{
+    background: var(--sage);
+    color: #fff;
+    transform: translateX(-4px);
+  }
+
+  @media (max-width: 520px){
+    .journal{ padding: 22px 60px 22px 18px; }
+    .journal::before{ inset: 8px 54px 8px 8px; }
+    .tabs{ width: 42px; right: -1px; }
+    .part-title{ font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="journal-wrap">
+  <div class="journal">
+    <div class="j-header">
+      <span class="label">Body notes</span>
+      <span class="count" id="count">01 / 01</span>
+    </div>
+
+    <div class="page" id="page">
+      <div class="frame" id="frame"></div>
+      <h1 class="part-title" id="title"></h1>
+      <div class="part-tags" id="tags"></div>
+      <div class="part-body" id="body"></div>
+    </div>
+
+    <div class="j-nav">
+      <button class="nav-btn" id="prevBtn">&larr; prev</button>
+      <div class="dots" id="dots"></div>
+      <button class="nav-btn" id="nextBtn">next &rarr;</button>
+    </div>
+
+    <div class="tabs" id="tabs"></div>
+  </div>
+</div>
+
+<script>
+
+/* ================================================================
+   EDIT YOUR ENTRIES HERE.
+   part  = short label used on the binder tab (keep under ~10 chars)
+   title = full heading shown on the page
+   image = URL to an image (host on GitHub, imgur, etc. — local file
+           paths won't work once this is hosted online)
+   tags  = short array of labels, e.g. injury type / classification
+   body  = the description text. Use \n\n for a paragraph break.
+   ================================================================ */
+
+const ENTRIES = [
+  {
+    part: "Rotator cuff",
+    title: "Rotator cuff strain",
+    image: "",
+    tags: ["Shoulder", "Soft tissue", "Overuse"],
+    body: "A strain or tear in one of the four muscles stabilizing the shoulder joint (supraspinatus, infraspinatus, teres minor, subscapularis).\n\nCommon in overhead athletes and repetitive lifting. Presents as pain with abduction and weakness in external rotation."
+  },
+  {
+    part: "ACL",
+    title: "ACL sprain",
+    image: "",
+    tags: ["Knee", "Ligament", "Acute"],
+    body: "Injury to the anterior cruciate ligament, often from a sudden pivot, deceleration, or awkward landing.\n\nGraded I–III by severity. Often accompanied by a distinct 'pop' and rapid swelling. Frequently seen alongside meniscus injury."
+  },
+  {
+    part: "Plantar fasciitis",
+    title: "Plantar fasciitis",
+    image: "",
+    tags: ["Foot", "Overuse", "Chronic"],
+    body: "Inflammation of the plantar fascia, the thick band of tissue running along the bottom of the foot.\n\nClassic symptom is sharp heel pain with the first steps in the morning that eases with movement, then returns after prolonged standing."
+  }
+];
+
+let current = 0;
+
+const els = {
+  page: document.getElementById('page'),
+  frame: document.getElementById('frame'),
+  title: document.getElementById('title'),
+  tags: document.getElementById('tags'),
+  body: document.getElementById('body'),
+  count: document.getElementById('count'),
+  dots: document.getElementById('dots'),
+  tabs: document.getElementById('tabs'),
+  prevBtn: document.getElementById('prevBtn'),
+  nextBtn: document.getElementById('nextBtn'),
+};
+
+function pad(n){ return String(n).padStart(2, '0'); }
+
+function renderTabsAndDots(){
+  els.tabs.innerHTML = ENTRIES.map((e, i) =>
+    `<button class="tab${i===current?' active':''}" data-i="${i}">${e.part}</button>`
+  ).join('');
+  els.dots.innerHTML = ENTRIES.map((_, i) =>
+    `<span class="dot${i===current?' active':''}"></span>`
+  ).join('');
+  els.tabs.querySelectorAll('.tab').forEach(btn => {
+    btn.addEventListener('click', () => goTo(parseInt(btn.dataset.i)));
+  });
+}
+
+function renderPage(){
+  const e = ENTRIES[current];
+
+  els.frame.innerHTML = e.image
+    ? `<div class="pin"></div><img src="${e.image}" alt="${e.title}">`
+    : `<div class="pin"></div><div class="no-image">add an image URL for this entry</div>`;
+
+  els.title.textContent = e.title;
+  els.tags.innerHTML = e.tags.map(t => `<span class="tag">${t}</span>`).join('');
+  els.body.textContent = e.body;
+  els.count.textContent = `${pad(current+1)} / ${pad(ENTRIES.length)}`;
+
+  els.prevBtn.disabled = current === 0;
+  els.nextBtn.disabled = current === ENTRIES.length - 1;
+
+  els.tabs.querySelectorAll('.tab').forEach((btn, i) => btn.classList.toggle('active', i===current));
+  els.dots.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i===current));
+}
+
+function goTo(i){
+  if (i < 0 || i >= ENTRIES.length || i === current) return;
+  const dir = i > current ? 'leaving-next' : 'leaving-prev';
+  els.page.classList.add(dir);
+  setTimeout(() => {
+    current = i;
+    renderPage();
+    els.page.classList.remove(dir);
+  }, 180);
+}
+
+els.prevBtn.addEventListener('click', () => goTo(current - 1));
+els.nextBtn.addEventListener('click', () => goTo(current + 1));
+document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'ArrowLeft') goTo(current - 1);
+  if (ev.key === 'ArrowRight') goTo(current + 1);
+});
+
+renderTabsAndDots();
+renderPage();
+
+</script>
+</body>
+</html>
